@@ -1188,7 +1188,11 @@ private static async Task ApplyCompositeIntroAsync(
         var mergedPath = runWhisperAfterConcat ? Path.Combine(workDir, "merged_raw.mp4") : mainClipPath;
         progress.Report(JobProgress.Stage($"[{compositeJob.ClipId}] Menggabungkan Intro Composite + Klip Utama..."));
         var mainProbe = await MediaProbe.ProbeAsync(mainCopyPath, ct);
-        var fpsStr = "30";
+        var targetFps = mainProbe.FrameRate is > 0 ? Math.Min(60.0, mainProbe.FrameRate.Value) : 30.0;
+        var fpsStr = targetFps.ToString("0.###", CultureInfo.InvariantCulture);
+        var highFps = targetFps > 35;
+        var videoRate = highFps ? "16M" : "10M";
+        var videoBuffer = highFps ? "32M" : "20M";
 
         var concatArgs = new List<string>
         {
@@ -1222,7 +1226,7 @@ private static async Task ApplyCompositeIntroAsync(
         concatArgs.AddRange([
             "-filter_complex", concatFilter,
             "-map", "[vout]", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "20", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "18", "-maxrate", videoRate, "-bufsize", videoBuffer, "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k",
             mergedPath
         ]);
@@ -1242,7 +1246,7 @@ private static async Task ApplyCompositeIntroAsync(
             CaptionWriter.WriteAss(assPath, cues, style);
             var escapedAss = assPath.Replace("\\", "/").Replace(":", "\\:");
             var burnRes = await ProcessRunner.RunAsync(ffmpeg,
-                ["-y", "-i", mergedPath, "-vf", $"ass='{escapedAss}'", "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "20", "-c:a", "copy", mainClipPath],
+                ["-y", "-i", mergedPath, "-vf", $"ass='{escapedAss}'", "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "18", "-maxrate", videoRate, "-bufsize", videoBuffer, "-c:a", "copy", mainClipPath],
                 workDir, null, ct);
             if (burnRes.ExitCode != 0)
                 throw new InvalidOperationException("Gagal burn subtitle Tab 1 ke video gabungan: " + burnRes.Tail(8));
@@ -2625,7 +2629,6 @@ private void SetupButton_Click(object sender, RoutedEventArgs e)
         ("ffmpeg.exe", ProcessRunner.FindTool("ffmpeg") is not null),
         ("whisper-cli.exe", ProcessRunner.FindTool("whisper-cli") is not null),
         ("Whisper Large-v3-Turbo", File.Exists(Path.Combine(models, "ggml-large-v3-turbo.bin"))),
-        ("Face detection model", File.Exists(Path.Combine(models, "haarcascade_frontalface_default.xml"))),
         (ComponentDownloadService.YuNetComponent, ComponentDownloadService.IsSmartCropModelPresent(ComponentDownloadService.YuNetComponent)),
         (ComponentDownloadService.ObjectModelComponent, ComponentDownloadService.IsSmartCropModelPresent(ComponentDownloadService.ObjectModelComponent)),
         (TtsService.AnimatedComponentName, TtsService.IsAnimatedEnvironmentReady()),
@@ -2635,7 +2638,7 @@ private void SetupButton_Click(object sender, RoutedEventArgs e)
     var report = string.Join(Environment.NewLine, checks.Select(item => $"{item.Item1}: {(item.Item2 ? "OK" : "Missing")}"));
     var downloadable = new HashSet<string>(StringComparer.Ordinal)
     {
-        "yt-dlp.exe", "Node.js for YouTube", "ffmpeg.exe", "whisper-cli.exe", "Whisper Large-v3-Turbo", "Face detection model",
+        "yt-dlp.exe", "Node.js for YouTube", "ffmpeg.exe", "whisper-cli.exe", "Whisper Large-v3-Turbo",
         ComponentDownloadService.YuNetComponent, ComponentDownloadService.ObjectModelComponent, TtsService.AnimatedComponentName
     };
     var missing = checks.Where(item => !item.Item2 && downloadable.Contains(item.Item1)).Select(item => item.Item1).ToList();

@@ -22,7 +22,6 @@ public sealed record ComponentDownloadProgress(string Component, long BytesRecei
 public sealed class ComponentDownloadService
 {
     private const string ModelName = "ggml-large-v3-turbo.bin";
-    private const string FaceModelName = "haarcascade_frontalface_default.xml";
     public const string YuNetComponent = "Face detection model (YuNet)";
     public const string ObjectModelComponent = "Object detection model (RF-DETR Large)";
     private const string YuNetUrl = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx";
@@ -60,12 +59,6 @@ public sealed class ComponentDownloadService
                     await DownloadFileAsync(
                         "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin?download=true",
                         Path.Combine(ModelsDirectory, ModelName), component, progress, cancellationToken);
-                    break;
-                case "Face detection model":
-                    Directory.CreateDirectory(ModelsDirectory);
-                    await DownloadFileAsync(
-                        "https://raw.githubusercontent.com/opencv/opencv/4.x/data/haarcascades/haarcascade_frontalface_default.xml",
-                        Path.Combine(ModelsDirectory, FaceModelName), component, progress, cancellationToken);
                     break;
                 case YuNetComponent:
                     await DownloadFileAsync(YuNetUrl,
@@ -105,7 +98,6 @@ public sealed class ComponentDownloadService
         "ffmpeg.exe" => ProcessRunner.FindTool("ffmpeg") is null,
         "whisper-cli.exe" => ProcessRunner.FindTool("whisper-cli") is null,
         "Whisper Large-v3-Turbo" => !File.Exists(Path.Combine(ModelsDirectory, ModelName)),
-        "Face detection model" => !File.Exists(Path.Combine(ModelsDirectory, FaceModelName)),
         TtsService.AnimatedComponentName => !TtsService.IsAnimatedEnvironmentReady(),
         _ => true
     };

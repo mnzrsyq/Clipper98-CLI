@@ -197,9 +197,9 @@ internal static class FfmpegEncoderHelper
     private static List<(string Key, string Label, string[] CodecArgs)> BuildCandidates(
         string? encoderMode, string cpuPreset, string threads, bool highFps)
     {
-        // Batas bitrate mengikuti rekomendasi upload YouTube: sekitar 8 Mbps untuk 30fps, 12 Mbps untuk 60fps.
-        var rate = highFps ? "12M" : "8M";
-        var buffer = highFps ? "24M" : "16M";
+        // Batas bitrate mengikuti rekomendasi upload YouTube: 8-10 Mbps untuk 30fps, 12-16 Mbps untuk 60fps.
+        var rate = highFps ? "16M" : "10M";
+        var buffer = highFps ? "32M" : "20M";
         var mode = (encoderMode ?? "auto").Trim().ToLowerInvariant();
         var cpu = ("cpu", $"CPU ({threads} threads, {cpuPreset})", new[]
         {

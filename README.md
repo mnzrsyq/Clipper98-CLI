@@ -103,7 +103,7 @@ Installer tidak menyertakan tool media atau model besar. Clipper98 mengunduh kom
 | **FFmpeg** | Pemotongan, konversi, komposisi, audio, subtitle, dan penulisan metadata MP4. |
 | **Whisper CLI + Large-v3-Turbo** | Transkripsi lokal ketika dibutuhkan. Model sekitar 1,5 GiB. |
 | **Node.js** | Ketergantungan untuk alur YouTube tertentu. |
-| **Model deteksi wajah (Haar + YuNet)** | Analisis framing Smart Crop. YuNet sangat kecil. |
+| **Model deteksi wajah (YuNet)** | Analisis framing Smart Crop. YuNet sangat kecil. |
 | **Model deteksi objek (RF-DETR Large)** | Mendeteksi orang dan kendaraan untuk Smart Crop. Model ONNX sekitar 0,5 GiB (Apache 2.0), diunduh dari Setup dan tidak ikut installer. Berjalan di GPU lewat DirectML; tanpa GPU atau tanpa model, Smart Crop memakai wajah saja dengan aturan lebih hati-hati. |
 
 Koneksi internet diperlukan untuk mengunduh komponen dan mengambil video sumber. Model Whisper hanya diunduh jika belum tersedia dan memang diperlukan.

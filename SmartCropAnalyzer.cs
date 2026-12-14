@@ -4,7 +4,7 @@ using OpenCvSharp;
 namespace Clipper98;
 
 /// <summary>
-/// Memindai video pada 4 fps: wajah (YuNet, cadangan Haar) dan, bila modelnya ada, orang + kendaraan (RF-DETR).
+/// Memindai video pada 4 fps: wajah (YuNet) dan, bila modelnya ada, orang + kendaraan (RF-DETR).
 /// Hasilnya mentah (<see cref="FramingScan"/>) dan di-cache; keputusan crop dibuat oleh <see cref="FramingPlanner"/>.
 /// </summary>
 public sealed class SmartCropAnalyzer
@@ -24,9 +24,8 @@ public sealed class SmartCropAnalyzer
             var ffmpeg = ProcessRunner.RequireTool("ffmpeg");
             var models = Path.Combine(AppContext.BaseDirectory, "tools", "models");
             var yuNetModel = Path.Combine(models, YuNetModelFileName);
-            var haarModel = Path.Combine(models, "haarcascade_frontalface_default.xml");
             var useYuNet = File.Exists(yuNetModel);
-            if (!useYuNet && !File.Exists(haarModel)) return FramingScan.Unavailable();
+            if (!useYuNet) return FramingScan.Unavailable();
 
             var sampleDir = Path.Combine(workDir, "face-samples");
             Directory.CreateDirectory(sampleDir);
@@ -39,9 +38,6 @@ public sealed class SmartCropAnalyzer
 
             var files = Directory.EnumerateFiles(sampleDir, "frame-*.jpg").OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
             if (files.Count == 0) return FramingScan.Unavailable();
-
-            using var haarDetector = !useYuNet ? new CascadeClassifier(haarModel) : null;
-            if (haarDetector is not null && haarDetector.Empty()) return FramingScan.Unavailable();
 
             // Detektor objek dijalankan satu per satu lintas proses supaya VRAM tidak penuh saat render paralel.
             IDisposable? gpuLock = null;
@@ -90,19 +86,6 @@ public sealed class SmartCropAnalyzer
                             var centerY = (y + h / 2.0) / image.Height;
                             if (centerY <= 0.88 && w >= image.Width * 0.045 && conf >= 0.65f)
                                 frame.Faces.Add(Normalize(x, y, w, h, image.Width, image.Height, conf));
-                        }
-                    }
-                    else if (haarDetector is not null)
-                    {
-                        using var gray = new Mat();
-                        Cv2.CvtColor(image, gray, ColorConversionCodes.BGR2GRAY);
-                        Cv2.EqualizeHist(gray, gray);
-                        var rawFaces = haarDetector.DetectMultiScale(gray, 1.08, 6, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(42, 42));
-                        foreach (var face in rawFaces)
-                        {
-                            var centerY = (face.Y + face.Height / 2.0) / gray.Height;
-                            if (centerY <= 0.85 && face.Width >= gray.Width * 0.065)
-                                frame.Faces.Add(Normalize(face.X, face.Y, face.Width, face.Height, gray.Width, gray.Height, 1.0));
                         }
                     }
 

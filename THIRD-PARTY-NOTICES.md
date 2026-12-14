@@ -7,7 +7,7 @@ The local Clipper98 release downloads the following components to the user's PC.
 - **Node.js**: MIT license. The release setup fetches the license for the downloaded Node 24 build from [nodejs/node](https://github.com/nodejs/node).
 - **whisper.cpp**: MIT license. The release setup fetches the upstream license from [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp).
 - **Whisper Large-v3-Turbo model**: model card and license information are published by [ggerganov/whisper.cpp on Hugging Face](https://huggingface.co/ggerganov/whisper.cpp).
-- **OpenCV Haar cascade**: downloaded from [opencv/opencv](https://github.com/opencv/opencv/tree/4.x/data/haarcascades). The detector's license notice is included in `models/LICENSE-OpenCV.txt` and copied into the local release folder.
+- **OpenCV YuNet / RF-DETR models**: downloaded via the in-app Setup (`Clipper98.exe setup --all`) from [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo) and [onnx-community/rfdetr_large-ONNX](https://huggingface.co/onnx-community/rfdetr_large-ONNX). The OpenCV license notice is included in `models/LICENSE-OpenCV.txt` and copied into the local release folder.
 - **OpenCvSharp**: package license and source are available from [OpenCvSharp](https://github.com/shimat/opencvsharp).
 
 The downloaded FFmpeg executable reports that it is built with `--enable-gpl --enable-version3`; it is distributed under GPL v3 or later. Refer to the included license and upstream build source for the corresponding source and build details.

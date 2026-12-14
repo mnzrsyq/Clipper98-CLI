@@ -75,11 +75,6 @@ try {
         throw 'Ukuran model Large-v3-Turbo tidak sesuai. Periksa unduhan sebelum menjalankan aplikasi.'
     }
 
-    $faceModel = Join-Path $modelsDir 'haarcascade_frontalface_default.xml'
-    Get-Download 'https://raw.githubusercontent.com/opencv/opencv/4.x/data/haarcascades/haarcascade_frontalface_default.xml' $faceModel
-    if ((Get-Item -LiteralPath $faceModel).Length -lt 500000) {
-        throw 'Ukuran model face detector OpenCV tidak sesuai. Periksa unduhan sebelum menjalankan aplikasi.'
-    }
     Copy-Item -LiteralPath (Join-Path $repoRoot 'models\LICENSE-OpenCV.txt') -Destination (Join-Path $licensesDir 'OpenCV-LICENSE.txt') -Force
 
     @(
@@ -88,7 +83,7 @@ try {
         "Node.js: v$nodeVersion Windows x64 node.exe",
         "whisper.cpp: $whisperTag CPU Windows x64",
         'Whisper model: ggml-large-v3-turbo.bin',
-        'OpenCV: haarcascade_frontalface_default.xml'
+        'OpenCvSharp: NuGet package (YuNet face detection + RF-DETR object detection models downloaded via Setup)'
     ) | Set-Content -LiteralPath (Join-Path $TargetDir 'TOOLS-VERSIONS.txt') -Encoding utf8
 
     Write-Host "Tools terbaru siap di $toolsDir. Model yang digunakan hanya ggml-large-v3-turbo.bin."

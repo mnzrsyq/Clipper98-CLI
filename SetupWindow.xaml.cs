@@ -169,7 +169,6 @@ public partial class SetupWindow : Window
             ["ffmpeg.exe"] = ProcessRunner.FindTool("ffmpeg") is not null,
             ["whisper-cli.exe"] = ProcessRunner.FindTool("whisper-cli") is not null,
             ["Whisper Large-v3-Turbo"] = File.Exists(Path.Combine(AppContext.BaseDirectory, "tools", "models", "ggml-large-v3-turbo.bin")),
-            ["Face detection model"] = File.Exists(Path.Combine(AppContext.BaseDirectory, "tools", "models", "haarcascade_frontalface_default.xml")),
             [ComponentDownloadService.YuNetComponent] = ComponentDownloadService.IsSmartCropModelPresent(ComponentDownloadService.YuNetComponent),
             [ComponentDownloadService.ObjectModelComponent] = ComponentDownloadService.IsSmartCropModelPresent(ComponentDownloadService.ObjectModelComponent),
             [TtsService.AnimatedComponentName] = TtsService.IsAnimatedEnvironmentReady()
@@ -193,7 +192,6 @@ public partial class SetupWindow : Window
         "ffmpeg.exe" => ProcessRunner.FindTool("ffmpeg") is null,
         "whisper-cli.exe" => ProcessRunner.FindTool("whisper-cli") is null,
         "Whisper Large-v3-Turbo" => !File.Exists(Path.Combine(AppContext.BaseDirectory, "tools", "models", "ggml-large-v3-turbo.bin")),
-        "Face detection model" => !File.Exists(Path.Combine(AppContext.BaseDirectory, "tools", "models", "haarcascade_frontalface_default.xml")),
         ComponentDownloadService.YuNetComponent or ComponentDownloadService.ObjectModelComponent
             => !ComponentDownloadService.IsSmartCropModelPresent(component),
         TtsService.AnimatedComponentName => !TtsService.IsAnimatedEnvironmentReady(),

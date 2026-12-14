@@ -1314,7 +1314,11 @@ public static class CliProgram
             var mergedPath = runWhisperAfterConcat ? Path.Combine(workDir, "merged_raw.mp4") : mainClipPath;
             progress.Report(JobProgress.Stage($"[{compositeJob.ClipId}] Menggabungkan Intro Composite + Klip Utama..."));
             var mainProbe = await MediaProbe.ProbeAsync(mainCopyPath, ct);
-            var fpsStr = "30";
+            var targetFps = mainProbe.FrameRate is > 0 ? Math.Min(60.0, mainProbe.FrameRate.Value) : 30.0;
+            var fpsStr = targetFps.ToString("0.###", Inv);
+            var highFps = targetFps > 35;
+            var videoRate = highFps ? "16M" : "10M";
+            var videoBuffer = highFps ? "32M" : "20M";
 
             var concatArgs = new List<string>
             {
@@ -1341,7 +1345,7 @@ public static class CliProgram
             concatArgs.AddRange([
                 "-filter_complex", concatFilter,
                 "-map", "[vout]", "-map", "[aout]",
-                "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "20", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "18", "-maxrate", videoRate, "-bufsize", videoBuffer, "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k",
                 mergedPath
             ]);
@@ -1361,7 +1365,7 @@ public static class CliProgram
                 CaptionWriter.WriteAss(assPath, cues, style);
                 var escapedAss = assPath.Replace("\\", "/").Replace(":", "\\:");
                 var burnRes = await ProcessRunner.RunAsync(ffmpeg,
-                    ["-y", "-i", mergedPath, "-vf", $"ass='{escapedAss}'", "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "20", "-c:a", "copy", mainClipPath],
+                    ["-y", "-i", mergedPath, "-vf", $"ass='{escapedAss}'", "-c:v", "libx264", "-preset", performance.CpuPreset, "-crf", "18", "-maxrate", videoRate, "-bufsize", videoBuffer, "-c:a", "copy", mainClipPath],
                     workDir, null, ct);
                 if (burnRes.ExitCode != 0)
                     throw new InvalidOperationException("Gagal burn subtitle Tab 1 ke video gabungan: " + burnRes.Tail(8));
@@ -1913,12 +1917,6 @@ public static class CliProgram
             return new DoctorCheck(ComponentDownloadService.ObjectModelComponent, ok ? "ok" : "missing",
                 ok ? "present" : "optional - person/vehicle detection only - run: setup --all", false);
         }),
-        ("Face cascade model", async () =>
-        {
-            var model = Path.Combine(AppContext.BaseDirectory, "tools", "models", "haarcascade_frontalface_default.xml");
-            var ok = File.Exists(model);
-            return new DoctorCheck("Face cascade model", ok ? "ok" : "missing", ok ? model : "optional fallback model - run: setup --all", false);
-        }),
         ("Subtitle fonts (tools\\fonts)", async () =>
         {
             var dir = Path.Combine(AppContext.BaseDirectory, "tools", "fonts");
@@ -2002,7 +2000,7 @@ public static class CliProgram
             components =
             [
                 "yt-dlp.exe", "Node.js for YouTube", "ffmpeg.exe", "whisper-cli.exe",
-                "Whisper Large-v3-Turbo", "Face detection model",
+                "Whisper Large-v3-Turbo",
                 ComponentDownloadService.YuNetComponent, ComponentDownloadService.ObjectModelComponent,
                 TtsService.AnimatedComponentName
             ];
@@ -2321,7 +2319,7 @@ public static class CliProgram
 
                 Default downloads yt-dlp, ffmpeg, whisper-cli and the Whisper
                 large-v3-turbo model (~1.5 GiB). --all also downloads Node.js and the
-                smart-crop models (Face detection YuNet, RF-DETR object model, face cascade).
+                smart-crop models (Face detection YuNet, RF-DETR object model).
                 """,
             "probe" or "info" => """
                 probe - print a video's title and duration without downloading media

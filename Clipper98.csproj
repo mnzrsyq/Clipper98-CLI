@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Exe (console subsystem) so the CLI can write/pipe stdout; the GUI detaches the console on startup. -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>assets\clipper98.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS9057</NoWarn>
+    <AssemblyName>Clipper98</AssemblyName>
+    <RootNamespace>Clipper98</RootNamespace>
+    <Version>3.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Auth" Version="1.78.0" />
+    <PackageReference Include="Google.Apis.YouTube.v3" Version="1.78.0.4325" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.1" />
+    <Resource Include="assets\clipper98.ico" />
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20261107" ExcludeAssets="analyzers" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20261107" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.22.0" />
+    <Content Include="SKILL.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include=".gemini\skills\clipper\SKILL.md" Link=".gemini\skills\clipper\SKILL.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\.gemini\skills\clipper\SKILL.md')" />
+    <Content Include=".gemini\skills\clipper-ringkas\SKILL.md" Link=".gemini\skills\clipper-ringkas\SKILL.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\.gemini\skills\clipper-ringkas\SKILL.md')" />
+    <Content Include="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\animated_engine.py" Link="animated\animated_engine.py" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\kit_studio_v3.js" Link="animated\kit_studio_v3.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\kit_v2.js" Link="animated\kit_v2.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\stage_template.html" Link="animated\stage_template.html" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\fetch_assets.py" Link="animated\fetch_assets.py" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\job_nordik_v2.py" Link="animated\job_nordik_v2.py" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\job_animated_example.py" Link="animated\job_animated_example.py" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\animated\job_animated_example.py')" />
+    <Content Include="animated\README.md" Link="animated\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="animated\assets\**\*" Link="animated\assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="HOW-TO-USE.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="CLI.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\CLI.md')" />
+    <Content Include="auto_research.py" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\auto_research.py')" />
+    <Content Include="run_autonomous.py" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\run_autonomous.py')" />
+    <Content Include="run_autonomous.bat" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\run_autonomous.bat')" />
+    <Content Include="Register-AutonomousTask.ps1" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\Register-AutonomousTask.ps1')" />
+    <Content Include="channels_config.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\channels_config.json')" />
+    <Content Include=".env.example" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(MSBuildProjectDirectory)\.env.example')" />
+    <Content Include="skills\**\SKILL.md" Link="skills\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="tools\fonts\**\*" Link="tools\fonts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="models\LICENSE-OpenCV.txt" Link="tools\models\LICENSE-OpenCV.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+{
+  "US": {
+    "freshness_days": 14,
+    "videos_per_channel": 6,
+    "channels": [
+      { "name": "throtl", "url": "https://www.youtube.com/@throtl/videos" },
+      { "name": "Jimmy Oakes", "url": "https://www.youtube.com/@JimmyOakes/videos" },
+      { "name": "Adam LZ", "url": "https://www.youtube.com/@AdamLZ/videos" },
+      { "name": "Cleetus McFarland", "url": "https://www.youtube.com/@CleetusMcfarland/videos" },
+      { "name": "Tavarish", "url": "https://www.youtube.com/@tavarish/videos" },
+      { "name": "Chelsea DeNofa", "url": "https://www.youtube.com/@ChelseaDeNofa/videos" },
+      { "name": "Drift Games", "url": "https://www.youtube.com/@DriftGamesLife/videos" },
+      { "name": "Keep It Reet", "url": "https://www.youtube.com/@KeepItReet/videos" },
+      { "name": "Jack McNeill", "url": "https://www.youtube.com/@JackMcNeillCars/videos" }
+    ]
+  },
+  "ID": {
+    "freshness_days": 14,
+    "prefer_days": 7,
+    "videos_per_channel": 6,
+    "channels": [
+      { "name": "Jejelogy", "search": "Jejelogy Triton Libot offroad" },
+      { "name": "URROFI", "search": "URROFI Hilux Bejo overland" },
+      { "name": "Lamban Garage", "search": "Lamban Garage modifikasi 4x4 offroad" },
+      { "name": "Ridwan Hanif", "search": "Ridwan Hanif mobil modifikasi ekstrem" },
+      { "name": "Garasi Drift", "search": "Garasi Drift engine swap build" },
+      { "name": "Pengepul Mobil", "search": "Pengepul Mobil restorasi modifikasi" },
+      { "name": "Motomobi", "search": "Motomobi turbo modifikasi proyek" },
+      { "name": "Gofar Hilman", "search": "Gofar Hilman test drive mobil unik modifikasi" }
+    ]
+  },
+  "RINGKAS": {
+    "freshness_days": 3650,
+    "videos_per_channel": 1,
+    "channels": []
+  }
+}

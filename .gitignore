@@ -1,0 +1,39 @@
+/bin/
+/obj/
+/.vs/
+/.idea/
+/.dotnet-cli/
+/Clipper98-v*/
+/Clipper98-v*.zip
+/artifacts/
+/tools/
+/fonts/*.ttf
+/models/*.xml
+/clipper_jobs/
+/yt_meta.json
+*.user
+*.suo
+client_secret*.json
+
+# --- Downloaded tools & models (per-PC: run .\Clipper98.exe setup [--all]) ---
+/tools/
+ggml-*.bin
+*.gguf
+/models/*.bin
+/models/*.onnx
+*.download
+
+# --- Secrets & per-PC state (never commit) ---
+/.env
+/accounts/
+/jobs/
+*.rejected.txt
+
+# --- Python / logs / scratch ---
+__pycache__/
+*.pyc
+*.log
+*.partial.mp4
+/release-cli/
+/Clipper98-v*/
+*.zip.tmp

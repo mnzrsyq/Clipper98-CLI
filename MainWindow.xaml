@@ -1,0 +1,625 @@
+<Window x:Class="Clipper98.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Clipper98"
+        Title="Clipper 98" Icon="pack://application:,,,/assets/clipper98.ico" Height="980" Width="1480" MinHeight="820" MinWidth="1160"
+        Background="{DynamicResource FaceBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Tahoma" FontSize="12" Language="en-US">
+  <Window.Resources>
+    <Style TargetType="Calendar">
+      <Setter Property="Foreground" Value="#111111" />
+      <Setter Property="Background" Value="#FFFFFF" />
+    </Style>
+    <Style TargetType="CalendarDayButton">
+      <Setter Property="Foreground" Value="#111111" />
+    </Style>
+    <Style TargetType="CalendarButton">
+      <Setter Property="Foreground" Value="#111111" />
+    </Style>
+  </Window.Resources>
+  <Grid Margin="8">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="155" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Background="{DynamicResource TitleBrush}" Padding="6,4" Margin="0,0,0,6">
+      <Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <ToggleButton x:Name="EditorModeButton" Style="{StaticResource ModeIconButtonStyle}" IsChecked="True" Click="WorkspaceMode_Click"
+                        ToolTip="Editor" AutomationProperties.Name="Editor">
+            <Image Source="{StaticResource ClapperboardIcon}" Width="22" Height="22" SnapsToDevicePixels="True" />
+          </ToggleButton>
+          <ToggleButton x:Name="ThumbnailModeButton" Style="{StaticResource ModeIconButtonStyle}" Click="WorkspaceMode_Click"
+                        ToolTip="Thumbnail" AutomationProperties.Name="Thumbnail">
+            <Image Source="{StaticResource PolaroidIcon}" Width="22" Height="22" SnapsToDevicePixels="True" />
+          </ToggleButton>
+          <ToggleButton x:Name="AnimatedModeButton" Style="{StaticResource ModeIconButtonStyle}" Click="WorkspaceMode_Click"
+                        ToolTip="Animated 3D Lab" AutomationProperties.Name="Animated">
+            <Image Source="{StaticResource FlaskIcon}" Width="22" Height="22" SnapsToDevicePixels="True" />
+          </ToggleButton>
+          <ToggleButton x:Name="YouTubeModeButton" Style="{StaticResource ModeIconButtonStyle}" Margin="0" Click="WorkspaceMode_Click"
+                        ToolTip="Publisher" AutomationProperties.Name="Publisher">
+            <Image Source="{StaticResource YouTubeIcon}" Width="22" Height="22" SnapsToDevicePixels="True" />
+          </ToggleButton>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="SetupButton" Content="SETUP" Height="34" MinWidth="96" Padding="14,4" Margin="0,0,6,0" VerticalAlignment="Center" Click="SetupButton_Click" />
+          <Button x:Name="ImportScriptButton" Content="IMPORT .PY" Height="34" MinWidth="124" Padding="14,4" Margin="0" VerticalAlignment="Center" Click="ImportScriptButton_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border x:Name="EditorSourcePanel" Grid.Row="1" Visibility="Collapsed" />
+
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="0.82*" MinWidth="275" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="1.42*" MinWidth="360" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="1.05*" MinWidth="320" />
+      </Grid.ColumnDefinitions>
+
+      <Grid Grid.Column="0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border x:Name="EditorOptionsPanel" Grid.Row="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource WindowBrush}" Padding="8" Margin="0,0,0,7">
+          <StackPanel>
+            <TextBlock Text="MODE" FontWeight="Bold" Margin="0,0,0,4" />
+            <ComboBox x:Name="ProcessingModeBox" SelectionChanged="ProcessingModeBox_SelectionChanged" SelectedIndex="0">
+              <ComboBoxItem Content="Short Clips" Tag="short_clips" />
+              <ComboBoxItem Content="Condense Video" Tag="condense" />
+            </ComboBox>
+            <StackPanel x:Name="ShortClipOptionsPanel" Margin="0,8,0,0" Visibility="Collapsed" />
+            <StackPanel x:Name="CondensedOptionsPanel" Margin="0,8,0,0" Visibility="Collapsed">
+              <TextBlock Text="OUTPUT DURATION" FontWeight="Bold" Margin="0,0,0,4" />
+              <ComboBox x:Name="TargetDurationBox" SelectedIndex="0">
+                <ComboBoxItem Content="Automatic" Tag="0" />
+                <ComboBoxItem Content="About 3 minutes" Tag="180" />
+                <ComboBoxItem Content="About 5 minutes" Tag="300" />
+                <ComboBoxItem Content="About 10 minutes" Tag="600" />
+              </ComboBox>
+              <CheckBox x:Name="CondensedNarrationCheckBox" Content="Add voice-over narration (configure in Thumbnail tab)" IsChecked="False" Margin="0,5,0,0" Checked="NarrationEnabled_Changed" Unchecked="NarrationEnabled_Changed" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <GroupBox x:Name="ClipListGroupBox" Grid.Row="1" Header="CLIP CANDIDATES" Background="{DynamicResource WindowBrush}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="2,0,2,6">
+              <TextBlock x:Name="CandidatesCountText" Text="0 clips" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11" />
+            </DockPanel>
+            <ListView x:Name="ClipList" Grid.Row="1" SelectionChanged="ClipList_SelectionChanged" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource InputBrush}" Foreground="{DynamicResource InputTextBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Width="46">
+                    <GridViewColumn.Header>
+                      <CheckBox x:Name="SelectAllClipsCheckBox" Click="SelectAllClips_Click" IsChecked="True" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="Check all / Uncheck all" />
+                    </GridViewColumn.Header>
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Click="ClipSelection_Click" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,2" />
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="TITLE" Width="220">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel Margin="0,2,4,2">
+                          <TextBlock Text="{Binding DisplayTitle}" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayTitle}" />
+                          <DockPanel Margin="0,2,0,0">
+                            <TextBlock Text="{Binding TimeRange}" Foreground="{DynamicResource FocusBrush}" FontSize="10" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Hook}" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" />
+                          </DockPanel>
+                        </StackPanel>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </Grid>
+        </GroupBox>
+        <StackPanel x:Name="EditorClipDetailsPanel" Grid.Row="2" Margin="0,7,0,0" Visibility="Collapsed" />
+      </Grid>
+
+      <GroupBox x:Name="EditorPreviewGroup" Grid.Column="2" Header="PREVIEW  |  9:16" Background="#202124" Foreground="#E8EAED">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+          <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="DownOnly" Margin="2">
+            <Border BorderBrush="#53565A" BorderThickness="1" Background="#15171A">
+              <Canvas x:Name="PreviewCanvas" Width="1080" Height="1920" ClipToBounds="True">
+                <Image x:Name="PreviewBackdrop" Width="1080" Height="1920" Stretch="UniformToFill" />
+                <Border x:Name="PreviewPlaceholder" Width="1080" Height="1920" Background="#15171A">
+                  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="25">
+                    <TextBlock Text="PREVIEW 9:16" Foreground="#AEB4BC" FontFamily="Consolas" FontSize="17" FontWeight="Bold" TextAlignment="Center" />
+                    <TextBlock x:Name="PreviewPlaceholderStatusText" Text="Import a Gemini manifest to preview the selected clip." Foreground="#C1C7CE" FontFamily="Consolas" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0" />
+                  </StackPanel>
+                </Border>
+                <Image x:Name="PreviewFullFrame" Width="1080" Height="1920" Stretch="Uniform" Visibility="Collapsed" IsHitTestVisible="False" />
+                <Image x:Name="PreviewFrame" Width="1080" Height="1920" Stretch="Fill" IsHitTestVisible="False" />
+                <local:CaptionPreviewElement x:Name="PreviewCaption" Canvas.Left="80" Width="920" Height="1920" IsHitTestVisible="False" />
+              </Canvas>
+            </Border>
+          </Viewbox>
+          <StackPanel Grid.Row="1" Margin="2,6,2,0">
+            <DockPanel LastChildFill="True">
+              <TextBlock x:Name="PreviewScrubberTimeText" DockPanel.Dock="Right" Text="00:00 / 00:00" Foreground="#AEB4BC" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+              <Slider x:Name="PreviewScrubberSlider" Minimum="0" Maximum="30" Value="0" IsMoveToPointEnabled="True" ValueChanged="PreviewScrubberSlider_ValueChanged" ToolTip="Scrub through the clip timeline." />
+            </DockPanel>
+            <TextBlock Text="Preview shows real-time framing and subtitle placement." Foreground="#AEB4BC" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,0" />
+          </StackPanel>
+        </Grid>
+      </GroupBox>
+
+      <GroupBox x:Name="EditorStyleGroup" Grid.Column="4" Header="SUBTITLES &amp; FRAME" Background="{DynamicResource WindowBrush}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <CheckBox x:Name="ShortClipSubtitleCheckBox" Content="Show subtitles on short clips" IsChecked="True" Margin="0,0,0,8" Visibility="Collapsed" Checked="ShortClipSubtitle_Changed" Unchecked="ShortClipSubtitle_Changed" />
+            <CheckBox x:Name="CondensedSubtitleCheckBox" Content="Show subtitles on condensed videos" IsChecked="False" Margin="0,0,0,8" Visibility="Collapsed" Checked="CondensedSubtitle_Changed" Unchecked="CondensedSubtitle_Changed" />
+            <StackPanel x:Name="SubtitleSettingsPanel">
+            <TextBlock Text="LANGUAGE" FontWeight="Bold" Margin="0,2,0,3" />
+            <ComboBox x:Name="LanguageBox" SelectedIndex="1" SelectionChanged="SubtitleLanguage_Changed" ToolTip="Language for Whisper transcription.">
+              <ComboBoxItem Content="Automatic" Tag="auto" />
+              <ComboBoxItem Content="Indonesian" Tag="id" />
+              <ComboBoxItem Content="English" Tag="en" />
+            </ComboBox>
+            <Separator Margin="0,12,0,8" />
+            <TextBlock Text="CUSTOM PRESET" FontWeight="Bold" Margin="0,0,0,3" />
+            <ComboBox x:Name="PresetBox" SelectionChanged="PresetBox_SelectionChanged" />
+            <TextBlock Text="SAVE CURRENT PRESET" FontWeight="Bold" Margin="0,7,0,3" />
+            <DockPanel LastChildFill="True">
+              <Button x:Name="DeletePresetButton" DockPanel.Dock="Right" Content="DELETE" Padding="5,2" Margin="5,0,0,0" IsEnabled="False" Click="DeletePresetButton_Click" />
+              <Button x:Name="SavePresetButton" DockPanel.Dock="Right" Content="SAVE" Padding="5,2" Margin="5,0,0,0" Click="SavePresetButton_Click" />
+              <TextBox x:Name="PresetNameBox" ToolTip="Subtitle preset name." />
+            </DockPanel>
+            <TextBlock Text="FONT" FontWeight="Bold" Margin="0,9,0,3" />
+            <ComboBox x:Name="FontBox" DisplayMemberPath="DisplayName" IsTextSearchEnabled="True" SelectionChanged="FontBox_SelectionChanged" />
+            <TextBlock Text="FONT STYLE" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="FontStyleBox" SelectionChanged="StyleControl_Changed" SelectedIndex="1">
+              <ComboBoxItem Content="Regular" Tag="regular" />
+              <ComboBoxItem Content="Bold" Tag="bold" />
+              <ComboBoxItem Content="Italic" Tag="italic" />
+              <ComboBoxItem Content="Bold Italic" Tag="bold-italic" />
+            </ComboBox>
+            <TextBlock Text="LETTER CASE" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="TextCaseBox" SelectionChanged="StyleControl_Changed" SelectedIndex="0">
+              <ComboBoxItem Content="Sentence case" Tag="sentence" />
+              <ComboBoxItem Content="lowercase" Tag="lowercase" />
+              <ComboBoxItem Content="UPPERCASE" Tag="uppercase" />
+              <ComboBoxItem Content="Title Case" Tag="title" />
+              <ComboBoxItem Content="tOGGLE cASE" Tag="toggle" />
+            </ComboBox>
+            <DockPanel Margin="0,9,0,0">
+              <TextBlock Text="SIZE" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock x:Name="FontSizeLabel" Text="100 px" HorizontalAlignment="Right" />
+            </DockPanel>
+            <Slider x:Name="FontSizeSlider" Minimum="80" Maximum="120" Value="100" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="StyleControl_Changed" />
+            <TextBlock Text="TEXT COLOR" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="TextColorBox" SelectionChanged="ColorChoice_Changed" SelectedIndex="0">
+              <ComboBoxItem Content="White" Tag="White" /><ComboBoxItem Content="Yellow" Tag="Yellow" /><ComboBoxItem Content="Pink" Tag="Pink" /><ComboBoxItem Content="Red" Tag="Red" /><ComboBoxItem Content="Custom HEX" Tag="custom" />
+            </ComboBox>
+            <TextBox x:Name="TextColorHexBox" Text="#FFFFFF" Margin="0,3,0,0" ToolTip="Enter a color in #RRGGBB format." TextChanged="ColorHex_TextChanged" />
+            <TextBlock Text="HIGHLIGHT COLOR" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="HighlightColorBox" SelectionChanged="ColorChoice_Changed" SelectedIndex="1">
+              <ComboBoxItem Content="White" Tag="White" /><ComboBoxItem Content="Yellow" Tag="Yellow" /><ComboBoxItem Content="Pink" Tag="Pink" /><ComboBoxItem Content="Red" Tag="Red" /><ComboBoxItem Content="Custom HEX" Tag="custom" />
+            </ComboBox>
+            <TextBox x:Name="HighlightColorHexBox" Text="#FFD329" Margin="0,3,0,0" ToolTip="Enter a highlight color in #RRGGBB format." TextChanged="ColorHex_TextChanged" />
+            <TextBlock Text="HIGHLIGHT STYLE" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="HighlightModeBox" SelectionChanged="StyleControl_Changed" SelectedIndex="0">
+              <ComboBoxItem Content="Active Word Color" Tag="color" /><ComboBoxItem Content="Active Word Box" Tag="box" />
+            </ComboBox>
+            <DockPanel Margin="0,7,0,3">
+              <TextBlock Text="OUTLINE" FontWeight="Bold" VerticalAlignment="Center" />
+              <CheckBox x:Name="SubtitleGlowCheckBox" Content="Soft Glow" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="StyleControl_Changed" Unchecked="StyleControl_Changed" />
+            </DockPanel>
+            <Slider x:Name="OutlineSlider" Minimum="1" Maximum="10" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StyleControl_Changed" />
+            <TextBlock Text="LETTER SPACING" FontWeight="Bold" Margin="0,7,0,3" />
+            <Slider x:Name="LetterSpacingSlider" Minimum="-5" Maximum="12" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="StyleControl_Changed" ToolTip="Space between characters in the rendered video." />
+            <TextBlock Text="ANIMATION STYLE" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="AnimationStyleBox" SelectionChanged="StyleControl_Changed" SelectedIndex="1">
+              <ComboBoxItem Content="None" Tag="none" />
+              <ComboBoxItem Content="Word Highlight" Tag="highlight" />
+            </ComboBox>
+
+            <TextBlock Text="LINE COUNT" FontWeight="Bold" Margin="0,10,0,3" />
+            <ComboBox x:Name="MaxLinesBox" SelectionChanged="StyleControl_Changed" SelectedIndex="1">
+              <ComboBoxItem Content="One word" Tag="word" /><ComboBoxItem Content="1 line" Tag="1" /><ComboBoxItem Content="2 lines" Tag="2" />
+            </ComboBox>
+            <TextBlock Text="LINE SPACING" FontWeight="Bold" Margin="0,7,0,3" />
+            <Slider x:Name="LineSpacingSlider" Minimum="0" Maximum="60" Value="10" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="StyleControl_Changed" ToolTip="Additional space between subtitle lines in output pixels." />
+            <DockPanel Margin="0,9,0,0">
+              <TextBlock Text="VERTICAL POSITION" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock x:Name="PositionYLabel" Text="1420 / 1920 px" HorizontalAlignment="Right" />
+            </DockPanel>
+            <Slider x:Name="PositionYSlider" Minimum="300" Maximum="1780" Value="1420" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="StyleControl_Changed" />
+            </StackPanel>
+
+            <Separator Margin="0,11,0,8" />
+            <TextBlock x:Name="FramingHeaderText" Text="SELECTED CLIP FRAMING" FontWeight="Bold" Margin="0,0,0,4" />
+            <TextBlock Text="CANVAS" FontWeight="Bold" Margin="0,2,0,3" />
+            <ComboBox x:Name="SequenceRatioBox" SelectedIndex="0" SelectionChanged="FramingRatio_Changed">
+              <ComboBoxItem Content="9:16 (Vertical)" Tag="9:16" />
+              <ComboBoxItem Content="16:9 (Landscape)" Tag="16:9" />
+              <ComboBoxItem x:Name="SequenceSourceItem" Content="Match source (no framing)" Tag="source" />
+            </ComboBox>
+            <TextBlock Text="MAX CROP (TIGHTEST ALLOWED)" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="ContentAreaRatioBox" SelectedIndex="0" SelectionChanged="FramingRatio_Changed">
+              <ComboBoxItem Content="9:16 (9:16, 4:5 or full frame)" Tag="9:16" />
+              <ComboBoxItem Content="4:5 (4:5 or full frame)" Tag="4:5" />
+              <ComboBoxItem Content="16:9 (full frame only)" Tag="16:9" />
+            </ComboBox>
+            <TextBlock Text="SMART CROP SENSITIVITY" FontWeight="Bold" Margin="0,7,0,3" />
+            <ComboBox x:Name="SmartCropSensitivityBox" SelectedIndex="1" SelectionChanged="FramingRatio_Changed">
+              <ComboBoxItem Content="Strict (objects first)" Tag="strict" />
+              <ComboBoxItem Content="Balanced" Tag="balanced" />
+              <ComboBoxItem Content="Aggressive (crops more)" Tag="aggressive" />
+            </ComboBox>
+            <CheckBox x:Name="SmartCropBox" Content="Smart Crop" IsChecked="True" Margin="0,8,0,0" Checked="SmartCrop_Changed" Unchecked="SmartCrop_Changed" ToolTip="On: switches between 9:16, 4:5 and full frame, never tighter than Max crop. Off: the whole frame is kept over a blurred background." />
+            <TextBlock x:Name="SmartCropHelpText" Text="Smart Crop never crops tighter than Max crop. When faces are small or spread out, or a vehicle fills the frame, the whole video is shown over a blurred background." Foreground="{DynamicResource MutedTextBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,0" />
+            <DockPanel Margin="0,9,0,0">
+              <TextBlock Text="PNG FRAME" FontWeight="Bold" VerticalAlignment="Center" />
+              <Button x:Name="FrameUploadButton" Content="BROWSE" Padding="7,2" Click="FrameUploadButton_Click" />
+              <Button x:Name="FrameRemoveButton" Content="DELETE" Padding="7,2" Margin="5,0,0,0" Click="FrameRemoveButton_Click" />
+            </DockPanel>
+            <TextBlock x:Name="FramePathText" Text="No frame selected" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+          </StackPanel>
+        </ScrollViewer>
+      </GroupBox>
+
+      <GroupBox x:Name="ThumbnailWorkspacePanel" Grid.Column="0" Grid.ColumnSpan="5" Header="THUMBNAIL" Background="{DynamicResource WindowBrush}" Visibility="Collapsed">
+        <Grid Margin="4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="1*" />
+          </Grid.ColumnDefinitions>
+
+          <GroupBox Grid.Column="0" Header="SELECTED CLIPS" Background="{DynamicResource WindowBrush}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <ListBox x:Name="ThumbnailClipList" Grid.Row="0" SelectionMode="Extended" SelectionChanged="ThumbnailClipList_SelectionChanged" Background="{DynamicResource InputBrush}" Foreground="{DynamicResource InputTextBrush}" BorderBrush="{DynamicResource BorderBrush}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel Margin="2,3">
+                      <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding TimeRange}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                <Button x:Name="ThumbnailRemoveSelectedButton" Content="REMOVE SELECTED" Padding="10,4" Click="ThumbnailRemoveSelected_Click" />
+                <Button x:Name="ThumbnailClearAllButton" Content="CLEAR ALL" Padding="10,4" Margin="8,0,0,0" Click="ThumbnailClearAll_Click" />
+              </StackPanel>
+            </Grid>
+          </GroupBox>
+
+          <GroupBox Grid.Column="2" Header="OPENING INTRO &amp; COMPOSITE GENERATOR" Background="{DynamicResource WindowBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="6">
+              <TextBlock Text="OPENING INTRO MODE" FontWeight="Bold" Margin="0,0,0,4" />
+              <ComboBox x:Name="OpeningIntroModeBox" SelectionChanged="OpeningIntroMode_Changed" SelectedIndex="0" Margin="0,0,0,10" ToolTip="Pilih mode Opening Intro: None (tanpa cold-opening) atau Composite Generator (4-Layer FFmpeg + Audio-First TTS dari blok composite di CLIPPER_JOB).">
+                <ComboBoxItem Content="None (Tanpa Opening)" Tag="none" />
+                <ComboBoxItem Content="Composite Generator (4-Layer)" Tag="composite" />
+              </ComboBox>
+              <CheckBox x:Name="CompositeIntroSubtitleCheckBox" Content="Include Tab 1 Subtitle on Composite Intro (Whisper)" IsChecked="True" Margin="0,4,0,0" Checked="ThumbnailOption_Changed" Unchecked="ThumbnailOption_Changed" />
+              <CheckBox x:Name="ThumbnailVoEnabledCheckBox" Content="Enable Voice-Over (VO) on Composite / Opening" IsChecked="True" Margin="0,8,0,0" Checked="ThumbnailOption_Changed" Unchecked="ThumbnailOption_Changed" />
+              <Expander x:Name="NarrationSettingsExpander" Header="VOICE-OVER (VO) SETTINGS" IsExpanded="True" Margin="0,8,0,0">
+                <StackPanel x:Name="NarrationSettingsPanel" Margin="4,6,8,0">
+                  <TextBlock Text="TEXT-TO-SPEECH ENGINE" FontWeight="Bold" Margin="0,0,0,3" />
+                  <ComboBox x:Name="TtsProviderBox" SelectionChanged="TtsProvider_Changed" SelectedIndex="0">
+                    <ComboBoxItem Content="Online · Edge TTS" Tag="edge" />
+                    <ComboBoxItem Content="Online · Fish Audio S2.1 Pro Free" Tag="fish" />
+                  </ComboBox>
+                  <TextBlock x:Name="FishApiKeyLabel" Text="FISH AUDIO API KEY" FontWeight="Bold" Margin="0,7,0,3" />
+                  <PasswordBox x:Name="FishApiKeyBox" PasswordChanged="FishApiKey_Changed" ToolTip="API key disimpan terenkripsi di PC ini." />
+                  <TextBlock Text="The key is encrypted on this PC. Manage it from your Fish Audio account." FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                  <TextBlock Text="VOICE" FontWeight="Bold" Margin="0,7,0,3" />
+                  <ComboBox x:Name="TtsVoiceBox" SelectionChanged="TtsControl_Changed" />
+                  <DockPanel Margin="0,7,0,0">
+                    <TextBlock Text="SPEECH RATE" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TtsRateLabel" Text="Normal" HorizontalAlignment="Right" />
+                  </DockPanel>
+                  <Slider x:Name="TtsRateSlider" Minimum="-30" Maximum="30" Value="0" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="TtsControl_Changed" ToolTip="Adjust narration speed without changing video playback." />
+                  <DockPanel Margin="0,4,0,0">
+                    <TextBlock Text="NARRATION VOLUME" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TtsVolumeLabel" Text="100%" HorizontalAlignment="Right" />
+                  </DockPanel>
+                  <Slider x:Name="TtsVolumeSlider" Minimum="0" Maximum="150" Value="100" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="TtsControl_Changed" />
+                  <DockPanel Margin="0,4,0,0">
+                    <TextBlock Text="SOURCE AUDIO" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="OriginalVolumeLabel" Text="55%" HorizontalAlignment="Right" />
+                  </DockPanel>
+                  <Slider x:Name="OriginalVolumeSlider" Minimum="0" Maximum="150" Value="55" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="TtsControl_Changed" ToolTip="Adjust the source audio level under the narration." />
+                  <DockPanel Margin="0,4,0,0">
+                    <TextBlock Text="PITCH" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TtsPitchLabel" Text="0" HorizontalAlignment="Right" />
+                  </DockPanel>
+                  <Slider x:Name="TtsPitchSlider" Minimum="-300" Maximum="300" Value="0" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True" ValueChanged="TtsControl_Changed" ToolTip="Adjust voice pitch. Zero keeps the original pitch." />
+                  <TextBlock Text="Fish Audio and Edge TTS require an internet connection." FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+            </ScrollViewer>
+          </GroupBox>
+        </Grid>
+      </GroupBox>
+
+      <GroupBox x:Name="AnimatedWorkspacePanel" Grid.Column="0" Grid.ColumnSpan="5" Header="ANIMATED 3D LAB" Background="{DynamicResource WindowBrush}" Visibility="Collapsed">
+        <Grid Margin="4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.7*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="1*" MinWidth="300" />
+          </Grid.ColumnDefinitions>
+
+          <GroupBox Grid.Column="0" Header="VIDEO QUEUE" Background="{DynamicResource WindowBrush}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <DockPanel Grid.Row="0" LastChildFill="True" Margin="0,0,0,6">
+                <Button x:Name="AnimatedImportButton" DockPanel.Dock="Left" Content="IMPORT JOB (.PY)" Padding="10,4" Click="AnimatedImport_Click" ToolTip="Select a job file that contains VIDEOS = [ ... ]" />
+                <Button x:Name="AnimatedClearButton" DockPanel.Dock="Left" Content="CLEAR" Padding="10,4" Margin="6,0,0,0" IsEnabled="False" Click="AnimatedClear_Click" />
+                <TextBlock x:Name="AnimatedJobPathText" Text="No job file imported." Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <DataGrid x:Name="AnimatedQueueGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                        CanUserSortColumns="False" SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column" RowHeaderWidth="0" MinHeight="180"
+                        BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource InputBrush}" Foreground="{DynamicResource InputTextBrush}"
+                        CellEditEnding="AnimatedQueueGrid_CellEditEnding">
+                <DataGrid.Columns>
+                  <DataGridCheckBoxColumn Header="RENDER" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="64" />
+                  <DataGridTextColumn Header="NO." Binding="{Binding Number}" Width="48" IsReadOnly="True" />
+                  <DataGridTextColumn Header="VIDEO TITLE" Binding="{Binding Title}" Width="2*" IsReadOnly="True" />
+                  <DataGridTextColumn Header="VOICE TTS" Binding="{Binding Voice}" Width="1.2*" IsReadOnly="True" />
+                  <DataGridTextColumn Header="BEATS" Binding="{Binding BeatCount}" Width="58" IsReadOnly="True" />
+                  <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="1.1*" IsReadOnly="True" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock x:Name="AnimatedEmptyText" Grid.Row="1" Text="Import a job .py file (VIDEOS = [ ... ]) to fill the queue." TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" TextAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False" />
+              <TextBlock x:Name="AnimatedSummaryText" Grid.Row="2" Text="0 videos" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Margin="0,5,0,0" />
+            </Grid>
+          </GroupBox>
+
+          <GroupBox Grid.Column="2" Header="SETTINGS" Background="{DynamicResource WindowBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Margin="6">
+                <TextBlock Text="CHANNEL WATERMARK" FontWeight="Bold" Margin="0,0,0,3" />
+                <TextBox x:Name="AnimatedWatermarkBox" ToolTip="Example: @ChannelName. Leave empty for no watermark." TextChanged="AnimatedSetting_Changed" />
+                <TextBlock Text="Optional. Leave empty for no watermark." FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" />
+                <TextBlock Text="DEFAULT VOICE (EDGE-TTS)" FontWeight="Bold" Margin="0,10,0,3" />
+                <ComboBox x:Name="AnimatedVoiceBox" SelectionChanged="AnimatedVoice_Changed" SelectedIndex="0">
+                  <ComboBoxItem Content="id-ID-ArdiNeural · male" Tag="id-ID-ArdiNeural" />
+                  <ComboBoxItem Content="id-ID-GadisNeural · female" Tag="id-ID-GadisNeural" />
+                </ComboBox>
+                <TextBlock Text="Used when a video in the job file does not set its own voice. Edge-TTS only; it needs an internet connection." FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                <CheckBox x:Name="AnimatedAutoPublishCheckBox" Content="Auto-send finished videos to the Publisher queue" Margin="0,12,0,0" Click="AnimatedSetting_Changed" />
+                <TextBlock Text="Google Drive upload is not part of this app. Finished videos are queued in the Publisher tab for YouTube." FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                <Border Background="{DynamicResource FaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8" Margin="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock Text="HOW IT WORKS" FontWeight="Bold" />
+                    <TextBlock Text="Each sentence is voiced with Edge-TTS, measured with ffprobe into timeline.json, then the 3D scenes (Three.js in headless Chromium, 1080x1920 at 30 fps) and burned-in subtitles follow that timeline. Output: .mp4 files plus METADATA_KONTEN.md in the output folder." TextWrapping="Wrap" FontSize="11" Margin="0,3,0,0" />
+                    <TextBlock Text="The first run installs Python, edge-tts, Playwright and Chromium (about 200 MB)." TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </GroupBox>
+        </Grid>
+      </GroupBox>
+
+      <GroupBox x:Name="YouTubeWorkspacePanel" Grid.Column="0" Grid.ColumnSpan="5" Header="YOUTUBE PUBLISHING" Background="{DynamicResource WindowBrush}" Visibility="Collapsed">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <Border Background="{DynamicResource FaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="AUTOMATIC PUBLISH SCHEDULER · WIB (UTC+7)" FontWeight="Bold" />
+                  <TextBlock x:Name="UsSlotsSummaryText" Text="US  07:30 · 20:00 · 02:00" TextWrapping="Wrap" Margin="0,3,0,0" />
+                  <TextBlock x:Name="IdSlotsSummaryText" Text="ID  11:30 · 16:30 · 19:00" TextWrapping="Wrap" Margin="0,2,0,0" />
+                  <TextBlock Text="Market is detected from manifest target_market, render language, MP4 metadata, or active channel profile. Repeated day/slot videos move to the next week." Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,5,12,0" />
+                  <TextBlock x:Name="YouTubeConnectionStatusText" Text="Not connected. Connect a YouTube channel to upload scheduled videos." Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,5,12,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <Button x:Name="YouTubeConnectionButton" Content="CONNECT YOUTUBE" MinWidth="150" Height="30" Click="YouTubeConnection_Click" />
+                  <Button x:Name="CustomizeSlotsButton" Content="SCHEDULER SETTINGS" MinWidth="150" Height="26" Margin="0,6,0,0" Click="CustomizeSlots_Click" ToolTip="Edit preset jam tayang dan interval slot tambahan" />
+                  <ComboBox x:Name="NewAccountMarketBox" MinWidth="150" Height="26" Margin="0,6,0,0" ToolTip="Market untuk akun baru (tombol ADD ACCOUNT di bawah)">
+                    <ComboBoxItem Content="US" Tag="US" />
+                    <ComboBoxItem Content="ID" Tag="ID" />
+                    <ComboBoxItem Content="custom" Tag="custom" />
+                  </ComboBox>
+                  <Button x:Name="AddAccountButton" Content="ADD ACCOUNT" MinWidth="150" Height="26" Margin="0,6,0,0" Click="AddAccountButton_Click" ToolTip="Sign in sekali lewat browser; token disimpan terpisah per akun di accounts\&lt;alias&gt;" />
+                  <ComboBox x:Name="AccountBox" MinWidth="150" Height="26" Margin="0,6,0,0" SelectionChanged="AccountBox_SelectionChanged" ToolTip="Akun aktif (accounts/profiles.json)" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Background="{DynamicResource FaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8" Margin="0,6,0,0">
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="START DATE" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,9,0" />
+                <DatePicker x:Name="StartDatePicker" Language="id-ID" SelectedDateChanged="StartDatePicker_SelectedDateChanged" />
+                <TextBlock Text="Jadwal dihitung otomatis dari tanggal ini. Periksa preview sebelum upload." Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" />
+              </DockPanel>
+            </Border>
+
+            <Border x:Name="SchedulePreviewPanel" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8" Margin="0,6,0,0" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Text="SCHEDULE PREVIEW · WIB" FontWeight="Bold" Margin="0,0,0,5" />
+                <DataGrid x:Name="SchedulePreviewGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="190" HeadersVisibility="Column" SelectionMode="Extended" SelectionUnit="FullRow">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="FILENAME" Binding="{Binding FileName}" Width="1.5*" />
+                    <DataGridTextColumn Header="MARKET" Binding="{Binding TargetMarket}" Width="0.6*" />
+                    <DataGridTextColumn Header="DAY / SLOT" Binding="{Binding CategoryDisplay}" Width="0.8*" />
+                    <DataGridTextColumn Header="PUBLISH WIB" Binding="{Binding PublishAtDisplay}" Width="1*" />
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+            </Border>
+
+            <Border x:Name="CustomSlotsPanel" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="9" Margin="0,6,0,0" Visibility="Collapsed">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                <TextBlock Text="MARKET PUBLISHING PRESETS (WIB)" FontWeight="Bold" VerticalAlignment="Center" />
+                  <Button x:Name="CloseSlotsPanelButton" DockPanel.Dock="Right" Content="✕" Width="24" Height="22" Padding="0" Click="CloseSlotsPanel_Click" ToolTip="Close editor" />
+                </DockPanel>
+                <TextBlock Text="Isi tiga preset pertama. Slot berikutnya memakai interval tambahan yang ditentukan di bawah. Format HH:mm, pisahkan dengan koma." Foreground="{DynamicResource MutedTextBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <Grid Margin="0,2,0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="US slots:" FontWeight="Bold" VerticalAlignment="Center" />
+                  <TextBox x:Name="UsSlotsBox" Grid.Column="1" Padding="4,2" />
+                </Grid>
+                <Grid Margin="0,4,0,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="ID slots:" FontWeight="Bold" VerticalAlignment="Center" />
+                  <TextBox x:Name="IdSlotsBox" Grid.Column="1" Padding="4,2" />
+                </Grid>
+                <Grid Margin="0,0,0,8">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="140" /><ColumnDefinition Width="70" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="Extra slot interval (hours):" FontWeight="Bold" VerticalAlignment="Center" />
+                  <TextBox x:Name="AdditionalSlotIntervalBox" Grid.Column="1" Padding="4,2" Text="3" />
+                </Grid>
+                <DockPanel LastChildFill="False">
+                  <Button x:Name="SaveSlotsButton" Content="SAVE SLOTS" Padding="12,3" Margin="0,0,8,0" Click="SaveSlots_Click" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" />
+                  <Button x:Name="ResetDefaultSlotsButton" Content="RESET TO DEFAULT" Padding="10,3" Margin="0,0,8,0" Click="ResetDefaultSlots_Click" />
+                  <Button x:Name="CancelSlotsButton" Content="CANCEL" Padding="10,3" Click="CloseSlotsPanel_Click" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <Grid Grid.Row="1">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,5">
+              <TextBlock Text="PUBLICATION QUEUE" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <CheckBox x:Name="SelectAllUploadCheckBox" Content="Select all" IsThreeState="True" VerticalAlignment="Center" Click="SelectAllUpload_Click" Margin="0,0,10,0" />
+              <Button x:Name="AddQueueVideosButton" Content="ADD VIDEOS" Padding="7,3" Margin="0,0,5,0" Click="AddVideosToUploadQueue_Click" />
+              <Button x:Name="ImportQueueMetadataButton" Content="IMPORT METADATA (.PY)" Padding="7,3" Margin="0,0,12,0" Click="ImportUploadMetadata_Click" />
+              <Button x:Name="MoveQueueUpButton" Content="MOVE UP" Padding="7,3" Margin="0,0,5,0" ToolTip="Move selected rows up in the queue." Click="MoveQueueUp_Click" />
+              <Button x:Name="MoveQueueDownButton" Content="MOVE DOWN" Padding="7,3" Margin="0,0,5,0" ToolTip="Move selected rows down in the queue." Click="MoveQueueDown_Click" />
+              <Button x:Name="RemoveUploadQueueItemButton" Content="REMOVE SELECTED ROWS" Padding="7,3" ToolTip="Use Ctrl or Shift to select multiple rows." Click="RemoveUploadQueueItem_Click" />
+            </DockPanel>
+            <DataGrid x:Name="UploadScheduleGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="False"
+                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" SelectionMode="Extended" SelectionUnit="FullRow" SelectionChanged="UploadScheduleGrid_SelectionChanged" HeadersVisibility="Column" BorderBrush="{DynamicResource BorderBrush}"
+                      Background="{DynamicResource InputBrush}" Foreground="{DynamicResource InputTextBrush}" RowHeaderWidth="0" MinHeight="180">
+              <DataGrid.Columns>
+                <DataGridCheckBoxColumn Header="UPLOAD" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="68" />
+                <DataGridTextColumn Header="NO." Binding="{Binding QueueNumber}" Width="48" />
+                <DataGridTextColumn Header="VIDEO" Binding="{Binding FileName}" Width="1.2*" IsReadOnly="True" />
+                <DataGridTextColumn Header="DAY / SLOT" Binding="{Binding CategoryDisplay}" Width="0.9*" IsReadOnly="True" />
+                <DataGridTextColumn Header="TITLE" Binding="{Binding Title}" Width="1.5*" IsReadOnly="True" />
+                <DataGridTextColumn Header="PUBLISH TIME (WIB)" Binding="{Binding PublishAtDisplay}" Width="1.2*" IsReadOnly="True" />
+                <DataGridTextColumn Header="LOCAL FILE" Binding="{Binding FileState}" Width="0.9*" IsReadOnly="True" />
+                <DataGridTextColumn Header="YOUTUBE STATUS" Binding="{Binding UploadStatus}" Width="1.1*" IsReadOnly="True" />
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock x:Name="UploadEmptyStateText" Grid.Row="1" Text="No videos in the queue. Finished renders appear here automatically, or add existing MP4 files." TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" TextAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False" />
+            <TextBlock Grid.Row="2" Text="Local file status only indicates whether the video exists on this PC. YouTube status indicates upload progress." Foreground="{DynamicResource MutedTextBrush}" FontSize="10" Margin="0,5,0,0" />
+            <Grid Grid.Row="3" Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*" /><ColumnDefinition Width="1*" /></Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                <TextBlock Text="VIDEO TITLE" FontWeight="Bold" />
+                <TextBox x:Name="QueueTitleBox" MaxLength="100" Margin="0,4,0,0" TextChanged="QueueMetadata_Changed" LostFocus="QueueMetadata_LostFocus" />
+                <TextBlock Text="DESCRIPTION" FontWeight="Bold" Margin="0,7,0,0" />
+                <TextBox x:Name="QueueDescriptionBox" MinHeight="55" MaxHeight="75" Margin="0,4,0,0" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="QueueMetadata_Changed" LostFocus="QueueMetadata_LostFocus" />
+                <Button x:Name="ResetQueueMetadataButton" Content="RESET TO VIDEO METADATA" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="6,2" Click="ResetQueueMetadata_Click" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="OPTIONAL MANUAL OVERRIDE · WIB" FontWeight="Bold" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                  <DatePicker x:Name="PublishDatePicker" Language="en-US" />
+                <TextBox x:Name="PublishTimeBox" Text="19:30" Width="72" Margin="6,0,0,0" ToolTip="Enter a 24-hour time, for example 19:30." />
+                </StackPanel>
+                <Button x:Name="SetPublishTimeButton" Content="SET PUBLISH TIME" Margin="0,7,0,0" Padding="5,2" Click="SetPublishTime_Click" />
+                <Button x:Name="ClearPublishTimeButton" Content="CLEAR PUBLISH TIME" Margin="0,5,0,0" Padding="5,2" Click="ClearPublishTime_Click" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Grid>
+      </GroupBox>
+    </Grid>
+
+    <GroupBox Grid.Row="3" Header="PROCESS LOG" Background="#101319" Foreground="#D7E2F0" Margin="0,8,0,0">
+      <RichTextBox x:Name="LogBox" Background="#101319" Foreground="#D7E2F0" BorderThickness="0" IsReadOnly="True" IsDocumentEnabled="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11" TextOptions.TextFormattingMode="Display">
+        <FlowDocument PagePadding="3" Background="#101319" TextAlignment="Left" />
+      </RichTextBox>
+    </GroupBox>
+
+    <Border x:Name="EditorFooter" Grid.Row="4" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="9" Margin="0,8,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="125" /><ColumnDefinition Width="155" /></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="OUTPUT FOLDER" FontWeight="Bold" />
+          <DockPanel Margin="0,3,8,0">
+            <Button DockPanel.Dock="Right" Content="BROWSE" Width="75" Margin="6,0,0,0" Click="BrowseButton_Click" />
+            <TextBox x:Name="OutputBox" IsReadOnly="True" />
+          </DockPanel>
+        </StackPanel>
+        <Button x:Name="OpenFolderButton" Grid.Column="1" Content="OPEN FOLDER" Margin="8,17,0,0" Height="32" Click="OpenFolderButton_Click" />
+        <Button x:Name="RenderButton" Grid.Column="2" Content="RENDER" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}" Margin="8,17,0,0" Height="32" Click="RenderButton_Click" IsEnabled="False" />
+      </Grid>
+    </Border>
+
+    <Border x:Name="AnimatedFooter" Grid.Row="4" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="9" Margin="0,8,0,0" Visibility="Collapsed">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="125" /><ColumnDefinition Width="100" /><ColumnDefinition Width="155" /></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="OUTPUT FOLDER" FontWeight="Bold" />
+          <DockPanel Margin="0,3,8,0">
+            <Button x:Name="AnimatedBrowseButton" DockPanel.Dock="Right" Content="BROWSE" Width="75" Margin="6,0,0,0" Click="AnimatedBrowse_Click" />
+            <TextBox x:Name="AnimatedOutputBox" IsReadOnly="True" />
+          </DockPanel>
+        </StackPanel>
+        <Button x:Name="AnimatedOpenFolderButton" Grid.Column="1" Content="OPEN FOLDER" Margin="8,17,0,0" Height="32" Click="AnimatedOpenFolder_Click" />
+        <Button x:Name="AnimatedStopButton" Grid.Column="2" Content="STOP" Margin="8,17,0,0" Height="32" IsEnabled="False" Click="AnimatedStop_Click" />
+        <Button x:Name="AnimatedStartButton" Grid.Column="3" Content="START RENDER" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}" Margin="8,17,0,0" Height="32" IsEnabled="False" Click="AnimatedStart_Click" />
+      </Grid>
+    </Border>
+
+    <Border x:Name="UploadFooter" Grid.Row="4" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="9" Margin="0,8,0,0" Visibility="Collapsed">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="170" /><ColumnDefinition Width="190" /></Grid.ColumnDefinitions>
+        <TextBlock x:Name="UploadQueueSummaryText" Text="0 videos selected · 0 scheduled" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button x:Name="AutoScheduleButton" Grid.Column="1" Content="AUTO-SCHEDULE" Margin="8,0,0,0" Height="32" Click="AutoScheduleButton_Click" />
+        <Button x:Name="UploadDisabledButton" Grid.Column="2" Content="UPLOAD SCHEDULED VIDEOS" Margin="8,0,0,0" Height="32" Click="UploadSelectedVideos_Click" IsEnabled="False" ToolTip="Connect a YouTube channel and schedule the selected videos first." />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="5" Background="#202020" Padding="6,4" Margin="0,4,0,0">
+      <StackPanel>
+        <TextBlock x:Name="StatusText" Foreground="#FFFFFF" Text="STATUS: Enter a YouTube URL, copy the Gemini prompt, or import a manifest." />
+        <ProgressBar x:Name="WorkProgress" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,4,0,0" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

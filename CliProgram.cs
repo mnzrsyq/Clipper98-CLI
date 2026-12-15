@@ -106,6 +106,9 @@ public static class CliProgram
                 if (args.Length > 1 && args[1].Equals("add", StringComparison.OrdinalIgnoreCase))
                     return await AddAccountCommandAsync(args.AsSpan(2).ToArray(), ct);
                 return await AccountsListAsync(args.AsSpan(1).ToArray(), ct);
+            case "clear-cache":
+            case "clearcache":
+                return await ClearCacheAsync(args.AsSpan(1).ToArray(), ct);
             default:
                 if (first.StartsWith('-'))
                     throw new UsageException($"Unknown command '{args[0]}'.");
@@ -1792,6 +1795,41 @@ public static class CliProgram
         return Task.FromResult(0);
     }
 
+    // ================================ clear cache (app's own TempCacheService, same as GUI Setup button) ================================
+
+    private static Task<int> ClearCacheAsync(string[] args, CancellationToken ct)
+    {
+        _ = ct;
+        var opts = Opts.Parse(args, allowPositional: false);
+        var before = TempCacheService.GetSummary();
+        var result = TempCacheService.Clear();
+        var after = TempCacheService.GetSummary();
+        if (opts.Has("json"))
+        {
+            Console.Out.WriteLine(JsonSerializer.Serialize(new
+            {
+                type = "clear-cache",
+                beforeBytes = before.Bytes,
+                beforeFiles = before.Files,
+                removedBytes = result.RemovedBytes,
+                removedFiles = result.RemovedFiles,
+                removedFolders = result.RemovedFolders,
+                skippedFolders = result.SkippedFolders,
+                remainingBytes = after.Bytes,
+                remainingFiles = after.Files
+            }));
+        }
+        else
+        {
+            Console.Out.WriteLine($"Cache before : {before.FormattedSize} ({before.Files} files, {before.Folders} folders)");
+            Console.Out.WriteLine($"Removed      : {result.RemovedBytes / 1024d / 1024 / 1024:0.00} GiB ({result.RemovedFiles} files, {result.RemovedFolders} folders)");
+            if (result.SkippedFolders > 0)
+                Console.Out.WriteLine($"Skipped      : {result.SkippedFolders} folder(s) locked by an active job");
+            Console.Out.WriteLine($"Remaining    : {after.FormattedSize} ({after.Files} files)");
+        }
+        return Task.FromResult(0);
+    }
+
     // ================================ probe ================================
 
     private static async Task<int> ProbeAsync(Opts opts, CancellationToken ct)
@@ -2185,6 +2223,7 @@ public static class CliProgram
           Clipper98 animated <job.py> [options]           Render an Animated (VIDEOS) job
           Clipper98 --add-account --market <US|ID|custom> [--alias <name>] [--skill <folder>] [--client-secrets <json>]
           Clipper98 accounts [--json]                     List saved account profiles
+          Clipper98 clear-cache [--json]                  Clear app temp+cache via TempCacheService (same as GUI Setup)
           Clipper98 --headless --manifest <job.py> [--account <alias>] [--auto-upload] [--dry-run]
           Clipper98 probe <url|file> [--json]             Show title/duration (no download)
           Clipper98 doctor [--json]                       Check tools & models next to the exe
